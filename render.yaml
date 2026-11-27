@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: ledgerpay
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run db:migrate && APP_ORIGIN="$RENDER_EXTERNAL_URL" npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ledgerpay-db
+          property: connectionString
+
+databases:
+  - name: ledgerpay-db
+    region: singapore
+    plan: free
+    postgresMajorVersion: "16"
+    ipAllowList: []
